@@ -6,7 +6,7 @@ Comparing tail-risk models in ad-hoc notebooks makes it easy to mix warm-up wind
 
 - **Conventions:** signed decimal daily log returns, lower-tail probability `alpha`, supported domain `es <= var < 0`.
 - **Included models:** rolling historical simulation, fitted GARCH(1,1)–Student-t, an optional JAX joint MLP, and a small Python adapter contract for plugging in your own model.
-- **Release & licence:** `v0.1.0` ([GitHub Release](https://github.com/mans-westman/tail-risk/releases/tag/v0.1.0), [MIT License](LICENSE)); `main` adds the worked EWMA tutorial, strict config validation, and custom-vs-custom paired comparisons. No PyPI release yet.
+- **Release & licence:** `v0.1.1` ([GitHub Release](https://github.com/mans-westman/tail-risk/releases/tag/v0.1.1), [MIT License](LICENSE)); no PyPI release yet.
 
 <p align="center">
   <img src="docs/figures/readme/workflow.svg" width="680" alt="Tailrisk workflow: synthetic benchmark or local daily-return CSV and built-in or adapted models enter Run, Verify, Evaluate and Report. Humans and the optional WorkSwarm skill invoke the same CLI." />

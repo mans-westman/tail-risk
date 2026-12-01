@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tailrisk"
-version = "0.1.0"
+version = "0.1.1"
 description = "Research toolkit for comparing conditional VaR/ES forecasts on one daily return series"
 readme = "README.md"
 license = "MIT"

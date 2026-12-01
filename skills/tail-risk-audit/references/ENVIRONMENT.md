@@ -49,7 +49,7 @@ These are distinct claims:
 | Claim | Status |
 |---|---|
 | CPython 3.13.15 (macOS arm64) with `requirements-tested.txt` | **Tested locally** — the full suite and all documented runs below were executed there |
-| Python 3.10 (non-neural) and Python 3.13 (non-neural, neural with `JAX_ENABLE_X64=1`, offline smoke, docs/parity, pinned `requirements-tested.txt`) on Ubuntu 24.04 | **Tested in remote GitHub Actions CI** — all six jobs passed on `v0.1.0` (`64de378`, run `45358024234`) and on `main` through `f030b3c` (run `45821768358`) |
+| Python 3.10 (non-neural) and Python 3.13 (non-neural, neural with `JAX_ENABLE_X64=1`, offline smoke, docs/parity, pinned `requirements-tested.txt`) on Ubuntu 24.04 | **Tested in remote GitHub Actions CI** — all six jobs passed on `v0.1.0` (`64de378`, run `45358024234`) and on `main` through `32d1356` (run `46597080848`) |
 | `requires-python = ">=3.10"` (e.g., Python 3.11/3.12, or Python 3.10 with `neural`) | **Declared** — dependency ranges support `>=3.10`, but those combinations are not executed in CI |
 | Windows and any other platform or interpreter | **Not claimed** — untested |
 

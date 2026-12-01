@@ -5,8 +5,9 @@ built-in baselines (`historical_simulation` and `garch_student_t`) on synthetic 
 runs the artifact checks and replays supported forecasts, and shows how to read the
 matched-sample scorecard without misreading warm-up exclusions.
 
-It uses the exact code and configuration shipped in `v0.1.0`: no model math is changed, no
-market data is downloaded, and the optional `neural` (JAX) extra is not required.
+It uses the exact model code and configuration shipped since `v0.1.0` (packaged with this
+tutorial in `v0.1.1`): no model math is changed, no market data is downloaded, and the optional
+`neural` (JAX) extra is not required.
 
 ## 1. Setup
 
@@ -14,14 +15,14 @@ Clone the repository and run every command from the **repository root** (require
 resolves and `python -m tailrisk` can import `examples.ewma_gaussian_adapter.model`):
 
 ```sh
-git clone --branch v0.1.0 --depth 1 https://github.com/mans-westman/tail-risk.git
+git clone --branch v0.1.1 --depth 1 https://github.com/mans-westman/tail-risk.git
 cd tail-risk
 ```
 
 Choose one environment setup:
 
 - **To reproduce the exact scorecard numbers quoted below** (Python 3.13.15 with the exact
-  versions tested for `v0.1.0`, see [requirements-tested.txt](../requirements-tested.txt)):
+  versions tested for `v0.1.0` / `v0.1.1`, see [requirements-tested.txt](../requirements-tested.txt)):
 
   ```sh
   python3 -m venv .venv
