@@ -42,18 +42,16 @@ python -m pip install -e . --no-deps
 `--no-deps` is deliberate: the requirements file already contains every runtime, optional and
 test dependency at the tested version, so a second resolution could move a pin.
 
-### Tested, declared, and merely resolvable
+### Tested, declared, and unclaimed
 
-These are three different claims and this release only makes the first one:
+These are distinct claims:
 
 | Claim | Status |
 |---|---|
-| CPython 3.13.15 with the versions in `requirements-tested.txt` | **Tested** — the suite and all documented runs below were executed there |
-| `requires-python = ">=3.10"` | **Declared** — the dependencies resolve on 3.10 (numpy 2.2.6, scipy 1.15.3, pandas 2.3.3, arch 9.0.0, matplotlib 3.10.9, jax 0.6.2 as resolved on 2026-11-23); **no 3.10 interpreter was available here, so the suite was not run on it** |
-| Any other platform, interpreter or dependency version | **Not claimed** — including Linux and Windows |
-
-The CI workflow's `tests` matrix runs 3.10 and 3.13 on Linux. Until those jobs have actually run
-remotely, 3.10 remains a declared range, not a tested one.
+| CPython 3.13.15 (macOS arm64) with `requirements-tested.txt` | **Tested locally** — the full suite and all documented runs below were executed there |
+| Python 3.10 (non-neural) and Python 3.13 (non-neural, neural with `JAX_ENABLE_X64=1`, offline smoke, docs/parity, pinned `requirements-tested.txt`) on Ubuntu 24.04 | **Tested in remote GitHub Actions CI** — all six jobs passed on `v0.1.0` (`64de378`, run `45358024234`) and on `main` through `f030b3c` (run `45821768358`) |
+| `requires-python = ">=3.10"` (e.g., Python 3.11/3.12, or Python 3.10 with `neural`) | **Declared** — dependency ranges support `>=3.10`, but those combinations are not executed in CI |
+| Windows and any other platform or interpreter | **Not claimed** — untested |
 
 ### Dependencies may resolve outside the pinned set
 

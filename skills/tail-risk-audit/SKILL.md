@@ -47,7 +47,7 @@ seeds). A run whose splits are misread produces confident, wrong evidence.
 Pick one of:
 
 - **synthetic example** — `configs/examples/student_t.json` (primary), `gaussian.json`,
-  `student_t_mlp.json`;
+  `gaussian_ewma.json` (worked custom-adapter comparison), `student_t_mlp.json`;
 - **declared CSV** — a returned file plus an ingest config, then
   `configs/examples/student_t.json` is *not* the right precedent; copy
   `examples/custom_model/run.json` instead;
