@@ -1301,8 +1301,9 @@ def _import_pyplot():
         import matplotlib.pyplot as plt
     except ImportError as exc:  # pragma: no cover - exercised via the missing-extra test
         raise PlotDependencyError(
-            "plotting requires Matplotlib, which is not installed; install it with "
-            "`pip install 'tailrisk[plots]'` (or `pip install matplotlib`) and rerun "
+            "plotting requires Matplotlib, which is not installed; from the root of your "
+            "clone of https://github.com/mans-westman/tail-risk run "
+            "`python -m pip install -e '.[plots]'` and rerun "
             "`tailrisk report --run <dir> --plots`. The report itself does not need it."
         ) from exc
     return plt

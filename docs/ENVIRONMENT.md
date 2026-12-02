@@ -24,7 +24,10 @@ between the verifying interpreter and a run's manifest when a refit is involved.
 
 ## Installation used
 
-Two routes, for two different readers:
+Two routes, for two different readers. Both install from a clone of
+https://github.com/mans-westman/tail-risk, run from the checkout root: the project is **not**
+published on PyPI under this name (the name `tailrisk` there belongs to an unrelated project),
+so `pip install tailrisk` is never a valid instruction for this toolkit.
 
 ```sh
 # Library use: ranges from pyproject.toml, only what the quickstart needs
@@ -85,6 +88,12 @@ pandas:
 | `report --plots` | exit 2, `plotting requires Matplotlib … install it with pip install 'tailrisk[plots]'` |
 | a config listing `garch_student_t` | exit 2, `run failed: the GARCH-t model requires the arch package … pip install 'tailrisk[baselines]'` (stops before fitting or creating outputs) |
 | a config listing `joint_mlp` | exit 2, `run failed: the joint MLP requires the optional neural extra (jax, optax) … pip install 'tailrisk[neural]' and set JAX_ENABLE_X64=1` (stops before fitting or creating outputs) |
+
+The quoted messages are exactly what was observed on 2026-11-23 and are kept verbatim as the
+historical record. Since the community-review revision, the install hints in these messages
+instead name this repository's checkout — `python -m pip install -e '.[<extra>]'` from the
+root of a clone of https://github.com/mans-westman/tail-risk — because the project is not the
+PyPI package named `tailrisk`. The exit codes and stop-before-output behaviour are unchanged.
 
 The `data` extra was never installed in a tested environment, which is why the calendar check is
 *skipped* in both suite rows below rather than passing. `pandas_market_calendars` is therefore

@@ -540,7 +540,9 @@ def test_missing_matplotlib_is_actionable_and_ordinary_report_still_works(tmp_pa
     with pytest.raises(reporting.PlotDependencyError) as excinfo:
         reporting.render_plots(reporting.load_run(run))
     message = str(excinfo.value)
-    assert "tailrisk[plots]" in message and "matplotlib" in message
+    assert "mans-westman/tail-risk" in message and "'.[plots]'" in message
+    assert "Matplotlib" in message
+    assert "pip install tailrisk" not in message and "pip install 'tailrisk" not in message
 
     assert cmd_report(str(run), plots=True) == 2
     # The report itself does not depend on the optional extra.

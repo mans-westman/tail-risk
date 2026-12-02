@@ -158,9 +158,12 @@ exceedances; the scored tables, including the exceedance diagnostics, use the **
 A model with more available rows can therefore show more plotted exceedances than its
 matched-sample count. That is a wider sample, not a different model.
 
-Matplotlib is optional (`pip install 'tailrisk[plots]'`). Without it, `report` writes the
-Markdown and JSON and `report --plots` fails with that installation command instead of
-writing a report that silently lacks figures.
+Matplotlib is optional. Install it from the root of your clone of
+https://github.com/mans-westman/tail-risk with `python -m pip install -e '.[plots]'` — the
+project is not distributed on PyPI under this name, so installation always happens from the
+reviewed checkout. Without Matplotlib, `report` writes the Markdown and JSON and
+`report --plots` fails with that installation command instead of writing a report that
+silently lacks figures.
 
 The roster for the curve figure is read from `config.resolved.json`, not from the rows that
 survived: a model that was configured and produced nothing admissible makes the figure

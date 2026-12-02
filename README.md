@@ -6,7 +6,7 @@ Comparing tail-risk models in ad-hoc notebooks makes it easy to mix warm-up wind
 
 - **Conventions:** signed decimal daily log returns, lower-tail probability `alpha`, supported domain `es <= var < 0`.
 - **Included models:** rolling historical simulation, fitted GARCH(1,1)–Student-t, an optional JAX joint MLP, and a small Python adapter contract for plugging in your own model.
-- **Release & licence:** `v0.1.1` ([GitHub Release](https://github.com/mans-westman/tail-risk/releases/tag/v0.1.1), [MIT License](LICENSE)); no PyPI release yet.
+- **Release & licence:** `v0.1.1` ([GitHub Release](https://github.com/mans-westman/tail-risk/releases/tag/v0.1.1), [MIT License](LICENSE)); no PyPI release yet. **Install only from this repository** — the PyPI package named `tailrisk` is an unrelated project.
 
 <p align="center">
   <img src="docs/figures/readme/workflow.svg" width="680" alt="Tailrisk workflow: synthetic benchmark or local daily-return CSV and built-in or adapted models enter Run, Verify, Evaluate and Report. Humans and the optional WorkSwarm skill invoke the same CLI." />
@@ -14,11 +14,12 @@ Comparing tail-risk models in ad-hoc notebooks makes it easy to mix warm-up wind
 
 ## Quickstart (offline)
 
-Clone the repository and run all commands from the **repository root** (Python `>=3.10`; tested locally on macOS arm64 Python 3.13.15 and in GitHub Actions CI on Ubuntu 24.04 for Python 3.10 and 3.13):
+Clone the repository, check out the revision you intend to rely on (for example a release tag), and run all commands from the **repository root** (Python `>=3.10`; tested locally on macOS arm64 Python 3.13.15 and in GitHub Actions CI on Ubuntu 24.04 for Python 3.10 and 3.13). Because installation is from the checkout, the commands below must run from that clone — `python -m pip install -e '.[…]'` from an arbitrary directory does not install this toolkit:
 
 ```sh
 git clone https://github.com/mans-westman/tail-risk.git
 cd tail-risk
+git checkout v0.1.1   # or the reviewed revision you intend to use
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[baselines,plots]'
@@ -35,9 +36,10 @@ python -m tailrisk report   --run outputs/my-run --plots
 
 Expected output: **41,232** forecast rows (`historical_simulation` and `garch_student_t`), `verify` passing **27/27** applicable checks (`0` unavailable), **24** metric rows on the common scoring mask, plus `report.md`, `report.json`, and 3 PNG plots.
 
-- **Exact tested pins:** use [`requirements-tested.txt`](requirements-tested.txt) (`pip install -r requirements-tested.txt && pip install -e . --no-deps`).
+- **Exact tested pins:** use [`requirements-tested.txt`](requirements-tested.txt) (`python -m pip install -r requirements-tested.txt && python -m pip install -e . --no-deps`, from the checkout root).
 - **Optional extras** (`baselines`, `plots`, `neural` with `JAX_ENABLE_X64=1`, `data`, `dev`) and measured runtimes: [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
 - **More offline examples** (`gaussian.json`, `gaussian_ewma.json`, `student_t_mlp.json`, local CSV): [examples/README.md](examples/README.md).
+- **Install hints in error messages** name this checkout (`python -m pip install -e '.[<extra>]'` from your clone). That wording ships in the forthcoming reviewed revision; `v0.1.1` messages still suggest the bare extra name. Historical command records keep the wording that was actually executed.
 
 ## CLI workflow
 

@@ -59,7 +59,8 @@ try:  # the neural stack is an optional extra, not a runtime requirement
 except ImportError as exc:  # pragma: no cover - exercised by the missing-extra check
     raise OptionalDependencyError(
         "the joint MLP requires the optional `neural` extra (jax, optax), which is not "
-        "installed; install it with `pip install 'tailrisk[neural]'` and set "
+        "installed; from the root of your clone of https://github.com/mans-westman/tail-risk "
+        "run `python -m pip install -e '.[neural]'` and set "
         "JAX_ENABLE_X64=1 before running the MLP. Runs that do not configure `joint_mlp` "
         "do not need it."
     ) from exc

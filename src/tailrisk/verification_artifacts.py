@@ -1056,6 +1056,97 @@ def _failure_union_checks(
     )
 
 
+def _module_file_without_import(module_name: str, recorded_file: Any) -> tuple[str | None, str]:
+    """Locate a module's source file by path resolution alone -- never by importing.
+
+    Order: the file path the run recorded, then a static walk of ``sys.path`` entries
+    (``.../<mod>.py`` or its package ``__init__.py``). Parent packages are deliberately not
+    imported: ``importlib.util.find_spec`` on a dotted name would execute their
+    initialisation code, so it is not used here. Static resolution can disagree with the
+    import machinery (import hooks, namespace packages, a changed ``sys.path``); it is a
+    pre-import comparison, and the decisive identity check remains the one made against the
+    module the process actually imported.
+
+    Returns ``(path, note)``; ``path`` is ``None`` when nothing could be located without
+    importing, and the note says why.
+    """
+    if isinstance(recorded_file, str) and recorded_file:
+        path = Path(recorded_file)
+        if path.is_file():
+            return str(path), ""
+        # A recorded path from another machine or a moved checkout says where the code was,
+        # not where it is now; fall through to static resolution rather than trusting it.
+    if not module_name:
+        return None, "no module name to resolve"
+    parts = module_name.split(".")
+    for entry in sys.path:
+        if not entry:
+            continue
+        base = Path(entry)
+        flat = base.joinpath(*parts[:-1], f"{parts[-1]}.py")
+        if flat.is_file():
+            return str(flat), ""
+        package_init = base.joinpath(*parts, "__init__.py")
+        if package_init.is_file():
+            return str(package_init), ""
+    return None, "no source file found on sys.path without importing"
+
+
+def _preimport_source_check(checks: list[dict], model_id: str, factory: Any, record: Any) -> bool:
+    """Settle what provenance can settle *before* any adapter code is imported or executed.
+
+    Returns ``True`` when this comparison recorded the ``custom_factory_source:<id>`` check
+    on its own, so the post-import comparison must not repeat it; ``False`` when the
+    decision still needs the module this process imports. A missing provenance entry and a
+    factory-reference disagreement are decidable from configuration alone. A recorded hash
+    is compared with the file located without importing: on mismatch the failure is recorded
+    here, before the adapter has run, which is the whole point of the ordering. When the
+    file cannot be located without importing, nothing is recorded and the post-import
+    comparison proceeds unchanged -- with its honest limitation that the import happened
+    before the hash could be compared.
+    """
+    name = f"custom_factory_source:{model_id}"
+    if not isinstance(record, dict):
+        _record(
+            checks,
+            name,
+            False,
+            "no provenance entry was recorded for this model, so the source that produced "
+            "these artifacts cannot be identified or compared",
+        )
+        return True
+    if record.get("factory") != factory.factory:
+        _record(
+            checks,
+            name,
+            False,
+            f"recorded factory {record.get('factory')!r} vs configured {factory.factory!r}",
+        )
+        return True
+    recorded_hash = record.get("module_sha256")
+    if not recorded_hash:
+        return False
+    path, _note = _module_file_without_import(factory.module_name, record.get("module_file"))
+    if path is None:
+        return False
+    try:
+        current_hash = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return False  # unreadable before import; the post-import comparison reports it
+    if current_hash == recorded_hash:
+        return False  # matching; the authoritative post-import check still runs
+    _record(
+        checks,
+        name,
+        False,
+        f"factory={factory.factory}; recorded sha256={recorded_hash[:16]}... "
+        f"current sha256={current_hash[:16]}... (file {path}, located without importing; "
+        "the adapter had not been imported or executed when this was determined); "
+        "the source on disk is not the source that produced these artifacts",
+    )
+    return True
+
+
 def _current_source_hash(module_name: str) -> tuple[str | None, str | None, str]:
     """The file the imported module came from, and the sha256 of its bytes *now*.
 
@@ -1089,13 +1180,17 @@ def _current_source_hash(module_name: str) -> tuple[str | None, str | None, str]
 def _factory_source_check(
     checks: list[dict], model_id: str, factory: Any, record: Any
 ) -> None:
-    """Compare the factory importable now with the provenance the run recorded.
+    """Compare the factory this process imported with the provenance the run recorded.
 
-    Disagreement is a failure: identity or hash, either means the artifacts were produced by
-    source that is no longer on disk, so every other check is describing code that is not the
-    code in front of the verifier. A missing hash or an unreadable module is **unavailable**
-    instead — an absence of evidence stated as such, since "I could not compare" and "I
-    compared and agreed" are not the same claim.
+    This is the authoritative, post-import comparison: it hashes the file the imported
+    module actually came from, so it catches resolution differences a static pre-import
+    walk cannot. It runs only when :func:`_preimport_source_check` did not already settle
+    the check (no record, no recorded hash, file not locatable without importing, or a
+    matching pre-import hash). Disagreement is a failure: identity or hash, either means the
+    artifacts were produced by source that is no longer on disk, so every other check is
+    describing code that is not the code in front of the verifier. A missing hash or an
+    unreadable module is **unavailable** instead — an absence of evidence stated as such,
+    since "I could not compare" and "I compared and agreed" are not the same claim.
     """
     name = f"custom_factory_source:{model_id}"
     if not isinstance(record, dict):
@@ -1313,8 +1408,38 @@ def _custom_model_checks(
         + "; declared dependencies are author statements and are not verified here",
     )
 
+    # Provenance is settled as far as possible BEFORE any adapter code is imported or
+    # executed: identity and a missing record are decidable from configuration alone, and a
+    # recorded hash is compared with the source file located without importing. Only what
+    # genuinely needs the imported module is left to the post-import comparison below.
+    source_settled: dict[str, bool] = {}
+    for model_id in sorted(selected):
+        source_settled[model_id] = _preimport_source_check(
+            checks, model_id, custom[model_id], recorded.get(model_id)
+        )
+    # A model whose source check already failed pre-import must not be imported, built or
+    # replayed: the code on disk is known to differ from the code that produced the
+    # artifacts, so executing it would run unreviewed code and every comparison against it
+    # would describe the wrong module. Its dependent checks are recorded as explicit
+    # not-attempted failures rather than silently dropped from the check list.
+    source_failed = {
+        check["name"].split(":", 1)[1]
+        for check in checks
+        if check["name"].startswith("custom_factory_source:") and not check["passed"]
+    }
+
     instances: dict[str, Any] = {}
     for model_id in sorted(selected):
+        if model_id in source_failed:
+            _record(
+                checks,
+                f"model_capabilities_match:{model_id}",
+                False,
+                "not attempted: the recorded provenance does not match the source on disk "
+                "(see custom_factory_source), so capabilities reconstructed from the current "
+                "code would describe code that did not produce these artifacts",
+            )
+            continue
         try:
             instances[model_id] = custom[model_id].build()
         except Exception as exc:  # noqa: BLE001 - an unbuildable adapter is the finding
@@ -1329,15 +1454,27 @@ def _custom_model_checks(
     # The provenance block is only worth something if it is compared back to the code that
     # is importable now. A hash nobody checks records what ran, not what would run again.
     # Checked after the factories above so the comparison is with the module this process
-    # actually imported.
+    # actually imported; models whose check the pre-import pass already settled are skipped
+    # so the same check name is never recorded twice.
     for model_id in sorted(selected):
-        _factory_source_check(checks, model_id, custom[model_id], recorded.get(model_id))
+        if not source_settled[model_id]:
+            _factory_source_check(checks, model_id, custom[model_id], recorded.get(model_id))
 
     coverage = manifest.get("model_coverage") or {}
     checkpoints = manifest.get("checkpoints") or {}
     grid = np.asarray([float(value) for value in resolved.get("alpha_grid", [])], dtype=float)
 
     for model_id in sorted(selected):
+        if model_id in source_failed:
+            _record(
+                checks,
+                f"checkpoint_replay:{model_id}",
+                False,
+                "not attempted: the source on disk is not the source that produced these "
+                "artifacts (see custom_factory_source), so replaying the checkpoint would "
+                "compare forecasts against code the run did not use",
+            )
+            continue
         entry = coverage.get(model_id) or {}
         replay_mode = entry.get("replay_mode")
         if replay_mode == "none":

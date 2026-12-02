@@ -191,7 +191,8 @@ def test_run_reports_missing_optional_dependency_before_creating_output(
 
     def fail_preflight(models):
         raise OptionalDependencyError(
-            "the GARCH-t model requires the `arch` package; install with `pip install 'tailrisk[baselines]'`"
+            "the GARCH-t model requires the `arch` package; from the root of your clone of "
+            "https://github.com/mans-westman/tail-risk run `python -m pip install -e '.[baselines]'`"
         )
 
     def unexpected_load(*args):
@@ -202,7 +203,8 @@ def test_run_reports_missing_optional_dependency_before_creating_output(
     assert cmd_run(str(config_path), str(out_dir)) == 2
     stderr = capsys.readouterr().err
     assert "run failed:" in stderr
-    assert "tailrisk[baselines]" in stderr
+    assert "mans-westman/tail-risk" in stderr and "'.[baselines]'" in stderr
+    assert "pip install tailrisk" not in stderr and "pip install 'tailrisk" not in stderr
     assert not out_dir.exists()
 
 

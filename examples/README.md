@@ -8,9 +8,10 @@ data-generating process, which makes their oracle columns an implementation chec
 hundred scored origins, which at `alpha = 0.005` means a handful of expected exceedances. Do
 not read a comparison here as performance evidence.
 
-Run everything from the repository root, with the package installed
-(`python -m pip install -e '.[baselines]'`). Every command writes into a fresh output
-directory; `run` refuses a nonempty one.
+Run everything from the root of your clone of https://github.com/mans-westman/tail-risk, with
+the package installed from that checkout (`python -m pip install -e '.[baselines]'` — the
+project is not on PyPI under this name, so installation always happens from the clone). Every
+command writes into a fresh output directory; `run` refuses a nonempty one.
 
 ## 1. Student-t GARCH, the primary quickstart
 

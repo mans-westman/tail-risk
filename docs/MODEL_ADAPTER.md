@@ -193,13 +193,24 @@ of being compared partially. The check also requires `requested == answered` and
 `compared + failed_rows == requested`, so "the loop ran" is never mistaken for "the query was
 covered".
 
-`custom_factory_source` is a comparison, not a record. It imports the module (the same one
-replay executes), hashes the file those imports came from *now*, and compares that with the
-manifest. Two consequences are worth stating plainly: an edit made after a run invalidates
+`custom_factory_source` is a comparison, not a record. It is decided **before** any adapter
+code runs whenever that is possible without importing: a missing provenance entry and a
+factory-reference disagreement are settled from the configuration alone, and a recorded
+SHA-256 is compared with the module file located by static path resolution (the recorded
+`module_file`, then a walk of `sys.path`). Static resolution never imports parent packages —
+`importlib.util.find_spec` on a dotted name would execute their initialisation code, so it is
+not used, and it is not described as "non-executing". On a pre-import mismatch the check
+fails before the adapter has been imported or executed, which is the point of the ordering;
+on a match, the authoritative post-import comparison still runs against the file the
+imported module actually came from. If the source cannot be located without importing, the
+comparison happens only after import — the module is then already loaded, and the verifier
+says so rather than claiming a pre-import comparison. An edit made after a run invalidates
 the run even if the saved numbers still reproduce; and hashing establishes what the file
 contains now, not that the already-imported bytecode was re-read (Python caches imports). If
 the run recorded no hash, or the module has no readable source, the check is reported as
-**unavailable** — an absence of evidence, never a pass.
+**unavailable** — an absence of evidence, never a pass. Directly invoking custom-model
+verification is therefore a code-executing operation: it imports the factory and replays its
+checkpoint, so reserve it for explicitly requested reproduction.
 
 `failure_reasons_cover_affected_keys` keys on `(model_id, series_id, origin_date, alpha)`:
 `failures.csv` is one table for the whole run, so two models documenting the same origin are

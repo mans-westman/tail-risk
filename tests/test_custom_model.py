@@ -658,11 +658,13 @@ def test_explicit_failure_reason_must_be_genuinely_nonempty():
 def test_changed_factory_source_fails_even_when_predictions_are_identical(
     tmp_path, monkeypatch, dataset
 ):
-    """Provenance is compared, not merely recorded.
+    """Provenance is compared, not merely recorded — and a known mismatch stops execution.
 
-    The edit adds a comment: the checkpoint still replays exactly, so every numeric check
-    passes. Only the source comparison can notice that the code on disk is no longer the
-    code that produced the artifacts.
+    The edit adds a comment: the checkpoint would still replay exactly, but a pre-import
+    source mismatch is decisive, so the verifier neither imports, builds nor replays the
+    edited adapter. Only the source comparison notices the change, and the dependent checks
+    are recorded as explicit not-attempted failures instead of being run against code the
+    run did not use — or dropped silently.
     """
     source = (REPO_ROOT / "examples" / "custom_model" / "model.py").read_text(encoding="utf-8")
     package = tmp_path / "shadow_factory"
@@ -693,8 +695,14 @@ def test_changed_factory_source_fails_even_when_predictions_are_identical(
     source_check = checks["custom_factory_source:example_empirical"]
     assert source_check["passed"] is False
     assert "not the source that produced these artifacts" in source_check["detail"]
-    # The point of the case: unchanged predictions must not rescue a changed source.
-    assert checks["checkpoint_replay:example_empirical"]["passed"] is True
+    # The point of the case: a changed source is not given the chance to defend itself.
+    # Unchanged predictions cannot rescue it because the replay is never run.
+    replay_check = checks["checkpoint_replay:example_empirical"]
+    assert replay_check["passed"] is False
+    assert "not attempted" in replay_check["detail"]
+    capabilities_check = checks["model_capabilities_match:example_empirical"]
+    assert capabilities_check["passed"] is False
+    assert "not attempted" in capabilities_check["detail"]
 
 
 @pytest.mark.parametrize("defect", ["missing", "duplicate", "extra", "reorder"])

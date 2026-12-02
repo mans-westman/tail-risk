@@ -11,8 +11,11 @@ tutorial in `v0.1.1`): no model math is changed, no market data is downloaded, a
 
 ## 1. Setup
 
-Clone the repository and run every command from the **repository root** (required so `configs/`
-resolves and `python -m tailrisk` can import `examples.ewma_gaussian_adapter.model`):
+Clone the repository, check out the reviewed revision you intend to rely on (here the `v0.1.1`
+tag), and run every command from the **repository root** (required so `configs/` resolves and
+`python -m tailrisk` can import `examples.ewma_gaussian_adapter.model`). Install only from this
+checkout: the project is not the PyPI package named `tailrisk` — an unrelated project owns that
+name.
 
 ```sh
 git clone --branch v0.1.1 --depth 1 https://github.com/mans-westman/tail-risk.git

@@ -18,8 +18,9 @@ try:  # the fitting library is an optional extra, not a runtime requirement
     from arch.univariate import GARCH, StudentsT, ZeroMean
 except ImportError as exc:  # pragma: no cover - exercised by the missing-extra check
     raise OptionalDependencyError(
-        "the GARCH-t model requires the `arch` package, which is not installed; install it "
-        "with `pip install 'tailrisk[baselines]'` (or `pip install arch`) and rerun. Runs "
+        "the GARCH-t model requires the `arch` package, which is not installed; from the "
+        "root of your clone of https://github.com/mans-westman/tail-risk run "
+        "`python -m pip install -e '.[baselines]'` and rerun. Runs "
         "that do not configure `garch_student_t` do not need it."
     ) from exc
 

@@ -619,8 +619,9 @@ def _mlp_rows(
         model.fit_partitions(samples["train"], samples["validation"])
     except ModuleNotFoundError as exc:  # jax/optax live in the optional 'neural' extra
         raise ValueError(
-            "joint_mlp requires the 'neural' extra (jax, optax); "
-            "install it with: python -m pip install -e '.[dev,neural]'"
+            "joint_mlp requires the 'neural' extra (jax, optax); from the root of your "
+            "clone of https://github.com/mans-westman/tail-risk run: "
+            "python -m pip install -e '.[dev,neural]'"
         ) from exc
 
     rows: list[dict] = []
