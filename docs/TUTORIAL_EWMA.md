@@ -177,7 +177,7 @@ The figure caption names its population explicitly so the two counts are never m
 The four commands in Section 2 run only `configs/examples/gaussian_ewma.json`; they do **not**
 run the two-model baseline config (`configs/examples/gaussian.json`).
 
-In the recorded S2.6 fresh-agent trial ([03_RESULTS.md](../evidence/stage2/s26/03_RESULTS.md)),
+In the recorded fresh-agent EWMA trial ([03_RESULTS.md](../evidence/ewma-trial/03_RESULTS.md)),
 a fresh WorkSwarm agent executed both configs and checked **baseline invariance**: all 24
 baseline metric rows (`historical_simulation` and `garch_student_t`) matched between the two
 runs under `pandas.DataFrame.equals` on the parsed `metrics.csv` tables (an equality check on
@@ -192,7 +192,7 @@ python -m tailrisk evaluate --run outputs/tutorial-gaussian-base
 The S2.6 record also documents a post-trial plotting bug discovered in review (train and
 validation rows merged at origin 1498), its regression fix, and a subsequent assistant visual
 review of the regenerated figures (assistant review, not human inspection): see
-[04_REPAIR.md](../evidence/stage2/s26/04_REPAIR.md).
+[04_REPAIR.md](../evidence/ewma-trial/04_REPAIR.md).
 
 ## 6. How the custom adapter works (for bringing your own model)
 

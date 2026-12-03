@@ -61,7 +61,7 @@ series = {m:[[int(r['origin_date']), float(r['realized_return'])*100,float(r['va
 last = max(int(x) for x in common)
 curves = {m: sorted([[float(r['alpha']),float(r['var'])*100,float(r['es'])*100] for r in forecasts if r['model_id']==m and int(r['origin_date'])==last],key=lambda x:x[0]) for m in models}
 assert all(len(c)==6 for c in curves.values())
-figdir = ROOT/'evidence/stage2/s26/figures'
+figdir = ROOT/'evidence/ewma-trial/figures'
 figs = ['realized_var_es_primary_alpha.png','coverage_rate_vs_alpha.png','curves_last_common_origin.png']
 data = dict(distributions=distributions,metrics=metrics,series=series,curves=curves,figures=['data:image/png;base64,'+base64.b64encode((figdir/f).read_bytes()).decode() for f in figs])
 page = ROOT/'demo/index.html'
